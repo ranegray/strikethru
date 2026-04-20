@@ -2,31 +2,28 @@
 //  strikethruApp.swift
 //  strikethru
 //
-//  Created by Rane Gray on 4/18/26.
+//  macOS role: full GTD processing — inbox triage, task organization, project management.
 //
 
 import SwiftUI
 import SwiftData
+import StrikethruCore
 
 @main
-struct strikethruApp: App {
-    var sharedModelContainer: ModelContainer = {
-        let schema = Schema([
-            Item.self,
-        ])
-        let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
+struct StrikethruApp: App {
+    private let container = StrikethruStore.makeContainer()
 
-        do {
-            return try ModelContainer(for: schema, configurations: [modelConfiguration])
-        } catch {
-            fatalError("Could not create ModelContainer: \(error)")
-        }
-    }()
+    init() {
+        FontRegistrar.registerBundledFonts()
+    }
 
     var body: some Scene {
         WindowGroup {
             ContentView()
         }
-        .modelContainer(sharedModelContainer)
+        .windowStyle(.hiddenTitleBar)
+        .modelContainer(container)
+
+        MenuBarCaptureScene(container: container)
     }
 }
